@@ -61,28 +61,17 @@ When you publish content in Studio, the deployed site can stay cached. To refres
 
 After that, each time you create, update, or delete a document in Studio, Sanity calls `/api/revalidate` and Next.js invalidates the cache so the next request shows fresh content.
 
-## Analytics (GoatCounter)
+## Analytics
 
-The site ships no analytics, ad, or tracking scripts by default. Analytics is
-[GoatCounter](https://www.goatcounter.com) — EUPL-licensed, cookie-free, and it
-stores no personal data, so no consent banner is needed.
+Page views are tracked by [spidy](https://spidy-pearl.vercel.app) — a cookie-free
+script (no fingerprinting, raw IPs never stored) loaded in the root layout
+(`src/app/layout.tsx`, site id `8481e0ae72`). The site id is public, not a secret.
 
-It stays completely off until you configure it. Set:
+Note: the script is mounted in the root layout, so `/studio` visits are counted too.
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_GOATCOUNTER_CODE` | Your site code — the `YOURCODE` in `https://YOURCODE.goatcounter.com`. Turns the counter on. |
-| `GOATCOUNTER_API_TOKEN` | Optional. A read-only token from *Settings → API*, used server-side to power the blog **popular** sort. Without it, popular falls back to date order. |
-| `NEXT_PUBLIC_GOATCOUNTER_URL` | Optional. Point at a self-hosted instance instead of goatcounter.com. |
-
-With none of these set, no analytics request is made at all.
-
-The site code is public by design (it is the subdomain in the script URL), so
-`NEXT_PUBLIC_` is appropriate and no secret is exposed. `GOATCOUNTER_API_TOKEN`
-is a real secret and must stay server-side.
-
-Note: the counter is mounted in the root layout, so `/studio` visits are
-counted too. Exclude that path in GoatCounter's settings if it bothers you.
+The blog **popular** sort still reads view counts from GoatCounter's API
+(`src/lib/view-counts.ts`) when `GOATCOUNTER_API_TOKEN` and
+`NEXT_PUBLIC_GOATCOUNTER_CODE` are set; without them it falls back to date order.
 
 Fonts are a system stack — no webfont is downloaded and nothing is requested
 from a font CDN at build or run time.

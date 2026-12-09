@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { MainLayout } from "@/components/main-layout";
-import { GoatCounter } from "@/components/goatcounter";
+import Script from "next/script";
 import { client } from "@/lib/sanity/client";
 import { latestPostsQuery } from "@/lib/sanity/queries";
 import type { LatestPost } from "@/components/right-panel";
@@ -48,7 +48,7 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased min-h-screen bg-[var(--background)] text-[color:var(--foreground)]">
         <MainLayout latestPosts={latestPosts}>{children}</MainLayout>
-        <GoatCounter />
+        <Script defer src="https://spidy-pearl.vercel.app/s.js" data-site="8481e0ae72" strategy="afterInteractive" />
       </body>
     </html>
   );
