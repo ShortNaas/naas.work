@@ -48,7 +48,7 @@ export default async function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="antialiased min-h-screen bg-[var(--background)] text-[color:var(--foreground)]">
         <MainLayout latestPosts={latestPosts}>{children}</MainLayout>
-        <Script defer src="https://spidy-pearl.vercel.app/s.js" data-site="8481e0ae72" strategy="afterInteractive" />
+        <Script defer src="https://neo.tail036a99.ts.net:8443/script.js" data-website-id="6783d0f5-06b6-4076-a218-6eeea84b8034" strategy="afterInteractive" />
       </body>
     </html>
   );

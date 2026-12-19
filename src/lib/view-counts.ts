@@ -1,71 +1,57 @@
 import { unstable_cache } from "next/cache";
 
 /**
- * Page view counts sourced from GoatCounter's JSON API, used only to power the
- * blog list's "popular" sort. Counts are not stored by this site.
+ * Page view counts sourced from the self-hosted Umami API, used only to power
+ * the blog list's "popular" sort. Counts are not stored by this site.
  *
- * Requires GOATCOUNTER_API_TOKEN (a read-only API token from
- * https://YOURCODE.goatcounter.com/settings/api) and either
- * NEXT_PUBLIC_GOATCOUNTER_CODE or GOATCOUNTER_URL for the instance host.
- *
- * Everything here is best-effort: if the token is missing, the instance is
- * unreachable, or the response is not what we expect, the blog list silently
- * falls back to sorting by date.
+ * Requires UMAMI_API_TOKEN (a bearer token from POST /api/auth/login on the
+ * Umami instance). Best-effort: if the token is missing, the instance is
+ * unreachable, or the response is unexpected, the blog list falls back to
+ * sorting by date.
  */
 
 export type ViewCounts = Record<string, number>;
 
+// Same host and website id as the tracking script in src/app/layout.tsx; both are public.
+const UMAMI_URL = "https://neo.tail036a99.ts.net:8443";
+const WEBSITE_ID = "6783d0f5-06b6-4076-a218-6eeea84b8034";
 const CACHE_SECONDS = 3600;
 
-function instanceBase(): string | null {
-  // Same variable the counter script reads, so one setting moves both.
-  const selfHosted = process.env.NEXT_PUBLIC_GOATCOUNTER_URL;
-  if (selfHosted) return selfHosted.replace(/\/$/, "");
-  const code = process.env.NEXT_PUBLIC_GOATCOUNTER_CODE;
-  return code ? `https://${code}.goatcounter.com` : null;
-}
-
 const fetchCounts = async (): Promise<ViewCounts> => {
-  const token = process.env.GOATCOUNTER_API_TOKEN;
-  const base = instanceBase();
-  if (!token || !base) return {};
+  const token = process.env.UMAMI_API_TOKEN;
+  if (!token) return {};
 
-  try {
-    const res = await fetch(
-      // `limit` keeps the response bounded; anything past it just sorts lower.
-      `${base}/api/v0/stats/hits?limit=200&exclude_entries=true`,
-      {
-        headers: { Authorization: `Bearer ${token}` },
-        signal: AbortSignal.timeout(5000),
+  // Umami v3 calls the metric "path"; v2 calls it "url".
+  for (const type of ["path", "url"]) {
+    try {
+      const res = await fetch(
+        `${UMAMI_URL}/api/websites/${WEBSITE_ID}/metrics?type=${type}&startAt=0&endAt=${Date.now()}&limit=200`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          signal: AbortSignal.timeout(5000),
+        }
+      );
+      if (!res.ok) continue;
+
+      const json: unknown = await res.json();
+      if (!Array.isArray(json)) continue;
+
+      const counts: ViewCounts = {};
+      for (const row of json) {
+        const { x, y } = row as { x?: unknown; y?: unknown };
+        if (typeof x === "string" && typeof y === "number") counts[x] = y;
       }
-    );
-    if (!res.ok) return {};
-
-    const json: unknown = await res.json();
-    const hits = (json as { hits?: unknown }).hits;
-    if (!Array.isArray(hits)) return {};
-
-    const counts: ViewCounts = {};
-    for (const hit of hits) {
-      const path = (hit as { path?: unknown }).path;
-      const count = (hit as { count?: unknown }).count;
-      if (typeof path === "string" && typeof count === "number") {
-        counts[path] = count;
-      }
+      return counts;
+    } catch {
+      // Network failure, timeout, or malformed JSON: try the next type, then fall back to date order.
     }
-    return counts;
-  } catch {
-    // Network failure, timeout, or malformed JSON: fall back to date order.
-    return {};
   }
+  return {};
 };
 
 /**
- * Cached so a blog page render never waits on GoatCounter, and so we stay well
- * inside the API's rate limits.
+ * Cached so a blog page render never waits on Umami.
  */
-export const getViewCounts = unstable_cache(
-  fetchCounts,
-  ["goatcounter-view-counts"],
-  { revalidate: CACHE_SECONDS }
-);
+export const getViewCounts = unstable_cache(fetchCounts, ["umami-view-counts"], {
+  revalidate: CACHE_SECONDS,
+});

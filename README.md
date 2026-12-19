@@ -63,15 +63,15 @@ After that, each time you create, update, or delete a document in Studio, Sanity
 
 ## Analytics
 
-Page views are tracked by [spidy](https://spidy-pearl.vercel.app) — a cookie-free
-script (no fingerprinting, raw IPs never stored) loaded in the root layout
-(`src/app/layout.tsx`, site id `8481e0ae72`). The site id is public, not a secret.
+Page views are tracked by a self-hosted [Umami](https://umami.is) instance — a
+cookie-free script loaded in the root layout (`src/app/layout.tsx`, website id
+`6783d0f5-06b6-4076-a218-6eeea84b8034`). The website id is public, not a secret.
 
 Note: the script is mounted in the root layout, so `/studio` visits are counted too.
 
-The blog **popular** sort still reads view counts from GoatCounter's API
-(`src/lib/view-counts.ts`) when `GOATCOUNTER_API_TOKEN` and
-`NEXT_PUBLIC_GOATCOUNTER_CODE` are set; without them it falls back to date order.
+The blog **popular** sort reads view counts from the Umami API
+(`src/lib/view-counts.ts`) when `UMAMI_API_TOKEN` is set; without it it falls
+back to date order.
 
 Fonts are a system stack — no webfont is downloaded and nothing is requested
 from a font CDN at build or run time.
