@@ -60,6 +60,8 @@
   /* Retired-but-kept, e.g. a tool I no longer use. Amber, not the error red:
      9.9:1 on --background, so the badge stays AA at 12px. */
   --warning-color: #e8b34a;
+  /* Live/current marker, e.g. the current year on the timeline. */
+  --success-color: #4ade80;
   /* Scrim behind the mobile drawer and the search dialog. */
   --overlay-color: rgba(0, 0, 0, 0.55);
 
@@ -253,6 +255,20 @@ main, article {
    panel inside it takes the arrival. */
 .dialog-panel {
   animation: panel-in 180ms var(--ease-out-expo) both;
+}
+
+/* Current year on the timeline: a soft green ring that keeps pulsing. */
+@keyframes timeline-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgba(74, 222, 128, 0);
+  }
+}
+
+.timeline-pulse {
+  animation: timeline-pulse 1.6s ease-out infinite;
 }
 
 dialog[open]::backdrop {
