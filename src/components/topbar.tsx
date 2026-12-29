@@ -13,7 +13,6 @@ const topbarTitles: Record<string, string> = {
   "/uses": "Uses",
   "/favorite": "Favorites",
   "/logs": "Logs",
-  "/timeline": "Timeline",
   "/keep-going": "Keep Going",
   "/contact": "Contact",
 };

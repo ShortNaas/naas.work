@@ -240,13 +240,3 @@ export const keepGoingQuery = groq`
     orderRank
   }
 `;
-
-export const timelineQuery = groq`
-  *[_type == "timelineEntry" && defined(date)] | order(date desc) {
-    _id,
-    date,
-    title,
-    description,
-    link
-  }
-`;
