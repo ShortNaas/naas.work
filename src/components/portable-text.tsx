@@ -17,7 +17,10 @@ export type ImageSize = "full" | "inline";
 
 type BodyImageValue = {
   _type?: string;
+  /** Legacy bare image blocks hold the asset directly. */
   asset?: unknown;
+  /** `bodyImage` nests the image (asset, crop, hotspot) one level down. */
+  image?: { asset?: unknown };
   alt?: string;
   caption?: string;
 };
@@ -34,9 +37,11 @@ function BodyImage({
   value?: BodyImageValue;
   size: ImageSize;
 }) {
-  if (!value?.asset) return null;
+  // Pass the whole image object, not just the asset, so its crop and hotspot apply.
+  const source = value?._type === "bodyImage" ? value.image : value;
+  if (!value || !source?.asset) return null;
 
-  const img = responsiveImage(value.asset, inlineImageDimensions);
+  const img = responsiveImage(source, inlineImageDimensions);
   const sizes = size === "full" ? "(max-width: 768px) 100vw, 768px" : "240px";
 
   return (
@@ -141,8 +146,11 @@ function buildComponents(size: ImageSize) {
       bodyImage: ({ value }: { value?: BodyImageValue }) => (
         <BodyImage value={value} size={size} />
       ),
-      // Legacy bare image block, still present in older documents.
+      // Legacy bare image blocks, still present in older documents.
       image: ({ value }: { value?: BodyImageValue }) => (
+        <BodyImage value={value} size={size} />
+      ),
+      inlineImage: ({ value }: { value?: BodyImageValue }) => (
         <BodyImage value={value} size={size} />
       ),
     },
