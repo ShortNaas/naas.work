@@ -175,11 +175,3 @@ export interface KeepGoingItem {
   };
   orderRank?: string | null;
 }
-
-export interface TimelineEntry {
-  _id: string;
-  date: string;
-  title: string;
-  description?: PortableTextBlock[];
-  link?: string;
-}
